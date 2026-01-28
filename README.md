@@ -29,7 +29,8 @@ python -m venv .venv
 # Install dependencies
 pip install -r requirements.txt
 
-# Populate the database with sample tickets (first time only)
+# Populate the database with sample tickets (first time only).
+# If you had a previous DB with Italian schema, remove data/tickets.db and data/embeddings.npy first.
 python seed_data.py
 
 # Start the Streamlit app

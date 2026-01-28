@@ -1,3 +1,3 @@
 @echo off
-REM Avvia l'app Streamlit (Windows)
+REM Start Streamlit app (Windows)
 streamlit run app.py

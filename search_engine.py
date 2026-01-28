@@ -1,4 +1,4 @@
-"""Motore di ricerca per similarità semantica sui ticket."""
+"""Semantic similarity search engine over tickets."""
 import os
 import numpy as np
 from typing import List, Dict, Any, Tuple
@@ -8,18 +8,18 @@ import database
 
 
 def _get_model():
-    """Carica il modello di embedding (lazy)."""
+    """Load the embedding model (lazy)."""
     from sentence_transformers import SentenceTransformer
     return SentenceTransformer(config.EMBEDDING_MODEL)
 
 
 def _load_or_compute_embeddings() -> Tuple[np.ndarray, List[Dict]]:
-    """Carica embeddings da file se presenti, altrimenti li calcola e salva."""
+    """Load embeddings from file if present, otherwise compute and save them."""
     tickets = database.get_all_tickets()
     if not tickets:
         return np.array([]), []
 
-    texts = [t.get("testo_ricercabile") or f"{t.get('titolo', '')} {t.get('descrizione', '')}" for t in tickets]
+    texts = [t.get("searchable_text") or f"{t.get('title', '')} {t.get('description', '')}" for t in tickets]
 
     if os.path.exists(config.EMBEDDINGS_PATH):
         try:
@@ -37,8 +37,8 @@ def _load_or_compute_embeddings() -> Tuple[np.ndarray, List[Dict]]:
 
 def search(query: str, top_k: int = None) -> List[Tuple[Dict[str, Any], float]]:
     """
-    Cerca i ticket più simili alla query per similarità semantica.
-    Restituisce lista di (ticket, score) ordinata per score decrescente.
+    Search for tickets most similar to the query by semantic similarity.
+    Returns a list of (ticket, score) sorted by score descending.
     """
     top_k = top_k or config.TOP_K_RESULTS
     embeddings, tickets = _load_or_compute_embeddings()
@@ -57,7 +57,7 @@ def search(query: str, top_k: int = None) -> List[Tuple[Dict[str, Any], float]]:
 
 
 def rebuild_embeddings() -> int:
-    """Ricalcola e salva gli embeddings (dopo aggiornamento DB). Restituisce il numero di documenti indicizzati."""
+    """Recompute and save embeddings (after DB update). Returns the number of indexed documents."""
     path = config.EMBEDDINGS_PATH
     if os.path.exists(path):
         os.remove(path)
